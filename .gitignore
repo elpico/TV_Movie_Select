@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Database & Prisma
+*.db
+*.db-journal
+server/src/generated/
+
+# Environment Variables
+.env
+.env.local
+.env.development.local
+
+# Build outputs
+dist/
+build/
+.next/
+
+# IDE & OS
+.vscode/
+.DS_Store

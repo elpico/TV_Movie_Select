@@ -1,0 +1,72 @@
+generator client {
+  provider = "prisma-client-js" // Note: v7 uses 'prisma-client' for the new engine
+  output   = "../src/generated/client"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model FamilyMember {
+  id        String   @id @default(uuid())
+  name      String   @unique
+  avatar    String
+  createdAt DateTime @default(now())
+  
+  sessionMembers SessionMember[]
+  votes         Vote[]
+}
+
+model Session {
+  id        String      @id @default(uuid())
+  createdAt DateTime    @default(now())
+  status    String      @default("active")
+  
+  sessionMembers SessionMember[]
+  votes         Vote[]
+}
+
+model SessionMember {
+  id        String   @id @default(uuid())
+  sessionId String
+  memberId  String
+  joinedAt  DateTime @default(now())
+  
+  session Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  member  FamilyMember @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  
+  @@unique([sessionId, memberId])
+}
+
+model Movie {
+  tmdbId    String   @id @default(uuid())
+  title     String
+  type      String   // movie or series
+  poster    String
+  rating    Float
+  year      Int
+  genres    String   // JSON string array
+  synopsis  String
+  trailer   String
+  
+  votes Vote[]
+}
+
+model Vote {
+  id        String   @id @default(uuid())
+  sessionId String
+  memberId  String
+  movieId   String
+  category  String   // next_movie or next_series
+  createdAt DateTime @default(now())
+  
+  session Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  member  FamilyMember @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  movie   Movie   @relation(fields: [movieId], references: [tmdbId], onDelete: Cascade)
+  
+  @@unique([sessionId, memberId, category])
+  @@index([sessionId])
+  @@index([memberId])
+  @@index([movieId])
+}
